@@ -10,12 +10,12 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace SmartForm.Infrastructure.Services;
 
-public class AuthService : IAuthService
+public class AuthService : IAuthenticationService
 {
-    private readonly ApplicationDbContext _db;
+    private readonly SmartFormDbContext _db;
     private readonly IConfiguration _configuration;
 
-    public AuthService(ApplicationDbContext db, IConfiguration configuration)
+    public AuthService(SmartFormDbContext db, IConfiguration configuration)
     {
         _db = db;
         _configuration = configuration;

@@ -8,5 +8,5 @@ public class FieldOption
     public string Label { get; set; } = string.Empty;
     public int DisplayOrder { get; set; }
 
-    public FormField FormField { get; set; } = null!;
+    public FormElement FormField { get; set; } = null!;
 }

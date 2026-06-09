@@ -1,6 +1,6 @@
 namespace SmartForm.Core.Entities;
 
-public class FormDefinition
+public class DynamicForm
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
@@ -10,6 +10,6 @@ public class FormDefinition
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 
-    public ICollection<FormField> Fields { get; set; } = new List<FormField>();
-    public ICollection<FormSubmission> Submissions { get; set; } = new List<FormSubmission>();
+    public ICollection<FormElement> Fields { get; set; } = new List<FormElement>();
+    public ICollection<SubmissionRecord> Submissions { get; set; } = new List<SubmissionRecord>();
 }

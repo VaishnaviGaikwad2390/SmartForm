@@ -14,14 +14,14 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         // Register ApplicationDbContext with SQL Server provider
-        services.AddDbContext<ApplicationDbContext>(options =>
+        services.AddDbContext<SmartFormDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
         // Register FormService for form-related business operations
-        services.AddScoped<IFormService, FormService>();
+        services.AddScoped<IDynamicFormService, DynamicFormService>();
 
         // Register AuthService for authentication and JWT handling
-        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAuthenticationService, AuthService>();
 
         // Return the configured service collection
         return services;

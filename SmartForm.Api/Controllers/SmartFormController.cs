@@ -10,9 +10,9 @@ namespace SmartForm.Api.Controllers;
 [Authorize]
 public class SmartFormController : ControllerBase
 {
-    private readonly IFormService _formService;
+    private readonly IDynamicFormService _formService;
 
-    public SmartFormController(IFormService formService)
+    public SmartFormController(IDynamicFormService formService)
     {
         _formService = formService;
     }

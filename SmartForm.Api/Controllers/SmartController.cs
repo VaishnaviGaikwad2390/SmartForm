@@ -11,10 +11,10 @@ namespace SmartForm.Api.Controllers;
 public class SmartController : ControllerBase
 {
     // Service used for user authentication and JWT token generation
-    private readonly IAuthService _authService;
+    private readonly IAuthenticationService _authService;
 
     // Constructor with dependency injection
-    public SmartController(IAuthService authService)
+    public SmartController(IAuthenticationService authService)
     {
         _authService = authService;
     }

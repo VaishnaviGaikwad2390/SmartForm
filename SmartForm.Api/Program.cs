@@ -1,79 +1,94 @@
 using System.Text;
-using SmartForm.Infrastructure;
-using SmartForm.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using SmartForm.Infrastructure;
+using SmartForm.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add controller services
+#region Service Registration
+
+// Register Controllers
 builder.Services.AddControllers();
 
-// Register infrastructure services (Database, Repositories, etc.)
+// Register Infrastructure Layer (EF Core, Services, Repositories)
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// Configure CORS policy for frontend applications
+#endregion
+
+#region CORS Configuration
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy.WithOrigins(
                 builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-                ?? new[] { "http://localhost:5173", "http://localhost:3000" })
-            .AllowAnyHeader()
-            .AllowAnyMethod();
+                ?? new[]
+                {
+                    "http://localhost:5173",
+                    "http://localhost:3000"
+                })
+              .AllowAnyHeader()
+              .AllowAnyMethod();
     });
 });
 
-// Read JWT settings from appsettings.json
+#endregion
+
+#region JWT Authentication
+
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 
-// Configure JWT Authentication
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateIssuer = true,          // Validate token issuer
-            ValidateAudience = true,        // Validate token audience
-            ValidateLifetime = true,        // Validate token expiration
-            ValidateIssuerSigningKey = true,// Validate signing key
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
             ValidIssuer = jwtSettings["Issuer"],
             ValidAudience = jwtSettings["Audience"],
+
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtSettings["Key"]!))
+                Encoding.UTF8.GetBytes(jwtSettings["Key"]!)
+            )
         };
     });
 
-// Add authorization services
 builder.Services.AddAuthorization();
 
-// Enable API Explorer for Swagger
+#endregion
+
+#region Swagger Configuration
+
 builder.Services.AddEndpointsApiExplorer();
 
-// Configure Swagger/OpenAPI documentation
-builder.Services.AddSwaggerGen(c =>
+builder.Services.AddSwaggerGen(options =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo
+    options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "SmartForm API",
         Version = "v1",
-        Description = "Database-driven dynamic form configuration and submission API with JWT authentication."
+        Description = "Dynamic Form Configuration and Submission API with JWT Authentication"
     });
 
-    // Add JWT authentication support in Swagger
-    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    // JWT Authorization Support in Swagger
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Description = "JWT Authorization header using the Bearer scheme. Example: \"Bearer {token}\"",
         Name = "Authorization",
-        In = ParameterLocation.Header,
         Type = SecuritySchemeType.ApiKey,
-        Scheme = "Bearer"
+        Scheme = "Bearer",
+        In = ParameterLocation.Header,
+        Description = "Enter JWT token using: Bearer {token}"
     });
 
-    // Apply JWT security requirement globally
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         {
             new OpenApiSecurityScheme
@@ -89,42 +104,48 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// Build the application
+#endregion
+
 var app = builder.Build();
 
-// Create a service scope and initialize the database
+#region Database Initialization
+
+// Apply migrations and seed demo data
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var dbContext = scope.ServiceProvider.GetRequiredService<SmartFormDbContext>();
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
-    // Seed database with initial data if required
-    await DbInitializer.InitializeAsync(db, logger);
+    await DatabaseInitializer.InitializeAsync(dbContext, logger);
 }
 
-// Enable Swagger middleware
+#endregion
+
+#region Middleware Pipeline
+
+// Enable Swagger UI
 app.UseSwagger();
 
-// Configure Swagger UI
-app.UseSwaggerUI(c =>
+app.UseSwaggerUI(options =>
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "SmartForm API v1");
+    options.SwaggerEndpoint(
+        "/swagger/v1/swagger.json",
+        "SmartForm API v1");
 });
 
-// Enable configured CORS policy
+// Enable CORS
 app.UseCors("AllowFrontend");
 
-// Enable Authentication middleware
+// Enable Authentication & Authorization
 app.UseAuthentication();
-
-// Enable Authorization middleware
 app.UseAuthorization();
 
-// Map controller endpoints
+// Map Controller Routes
 app.MapControllers();
 
-// Start the application
+#endregion
+
+// Start Application
 app.Run();
 
-// Partial Program class for integration testing support
 public partial class Program;

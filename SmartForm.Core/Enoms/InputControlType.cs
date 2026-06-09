@@ -1,6 +1,6 @@
 namespace SmartForm.Core.Enums;
 
-public enum FieldInputType
+public enum InputControlType
 {
     Text = 0,
     TextArea = 1,

@@ -4,9 +4,9 @@ using Microsoft.Extensions.Logging;
 
 namespace SmartForm.Infrastructure.Data;
 
-public static class DbInitializer
+public static class DatabaseInitializer
 {
-    public static async Task InitializeAsync(ApplicationDbContext context, ILogger logger)
+    public static async Task InitializeAsync(SmartFormDbContext context, ILogger logger)
     {
         await context.Database.MigrateAsync();
 

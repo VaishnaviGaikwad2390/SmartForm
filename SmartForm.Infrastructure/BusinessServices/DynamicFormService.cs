@@ -7,11 +7,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SmartForm.Infrastructure.Services;
 
-public class FormService : IFormService
+public class DynamicFormService : IDynamicFormService
 {
-    private readonly ApplicationDbContext _db;
+    private readonly SmartFormDbContext _db;
 
-    public FormService(ApplicationDbContext db)
+    public DynamicFormService(SmartFormDbContext db)
     {
         _db = db;
     }
@@ -48,7 +48,7 @@ public class FormService : IFormService
                 DisplayOrder = f.DisplayOrder,
                 ColumnSpan = f.ColumnSpan,
                 SectionTitle = f.SectionTitle,
-                Validation = FormValidationService.MapRules(f),
+                Validation = FormValidationManager.MapRules(f),
                 Options = f.Options.Select(o => new FieldOptionDto
                 {
                     Value = o.Value,
@@ -84,7 +84,7 @@ public class FormService : IFormService
             .OrderBy(f => f.DisplayOrder)
             .ToListAsync(cancellationToken);
 
-        var errors = FormValidationService.ValidateSubmission(fields, request.Values);
+        var errors = FormValidationManager.ValidateSubmission(fields, request.Values);
         if (errors.Count > 0)
         {
             return new FormSubmitResponseDto
@@ -95,7 +95,7 @@ public class FormService : IFormService
             };
         }
 
-        var submission = new Core.Entities.FormSubmission
+        var submission = new Core.Entities.SubmissionRecord
         {
             FormDefinitionId = form.Id,
             SubmittedDataJson = JsonSerializer.Serialize(request.Values),
@@ -115,7 +115,7 @@ public class FormService : IFormService
         };
     }
 
-    private async Task<Core.Entities.FormDefinition?> ResolveFormAsync(
+    private async Task<Core.Entities.DynamicForm?> ResolveFormAsync(
         FormSubmitRequestDto request,
         CancellationToken cancellationToken)
     {

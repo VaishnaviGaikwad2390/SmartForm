@@ -1,6 +1,6 @@
 namespace SmartForm.Core.Entities;
 
-public class FormSubmission
+public class SubmissionRecord
 {
     public int Id { get; set; }
     public int FormDefinitionId { get; set; }
@@ -9,5 +9,5 @@ public class FormSubmission
     public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
     public bool IsValid { get; set; }
 
-    public FormDefinition FormDefinition { get; set; } = null!;
+    public DynamicForm FormDefinition { get; set; } = null!;
 }
